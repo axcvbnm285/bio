@@ -1,16 +1,40 @@
-from Bio.Seq import Seq
+from Bio import AlignIO
+from Bio.Align.Applications import MuscleCommandline
 
-dna_seq = Seq("AGTACACTGGTGATAGATAGGG")
+# Define sequences
+seq1 = """>seq1
+ATGCGTACGTA
+"""
+seq2 = """>seq2
+ATGCGTACGTC
+"""
+seq3 = """>seq3
+ATGCGTACGAG
+"""
 
-sliced_seq=dna_seq[3:11]
-print("Sliced DNA sequence:", sliced_seq)
+# Write sequences to file
+with open("fasta8.fasta", "w") as f:
+    f.write(seq1)
+    f.write(seq2)
+    f.write(seq3)
 
-another_seq=Seq("ATAGTAGATGAT")
-concatenated_seq=sliced_seq + another_seq
-print("Concatenated DNA sequence:", concatenated_seq)
+# MUSCLE executable
+muscle_exe = r"C:\Users\yashr\Downloads\muscle.exe"  # or full path like r"C:\muscle.exe"
 
-rna_seq=concatenated_seq.transcribe()
-print("rna sequence",rna_seq)
+# Create command
+import subprocess
 
-protein_seq=rna_seq.translate()
-print("protein sequence",protein_seq)
+
+subprocess.run([
+    muscle_exe,
+    "-align", "fasta8.fasta",
+    "-output", "aligned_sequences.fasta"
+], check=True)
+
+
+
+# Read alignment
+alignment = AlignIO.read("aligned_sequences.fasta", "fasta")
+
+# Print result
+print(alignment)

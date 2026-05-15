@@ -1,0 +1,361 @@
+---------------------------------LAB-1----------------------------
+from Bio.Seq import Seq
+
+dna_seq = Seq("AGTACACTGGTGATAGATAGGG")
+
+sliced_seq=dna_seq[3:11]
+print("Sliced DNA sequence:", sliced_seq)
+
+another_seq=Seq("ATAGTAGATGAT")
+concatenated_seq=sliced_seq + another_seq
+print("Concatenated DNA sequence:", concatenated_seq)
+
+rna_seq=concatenated_seq.transcribe()
+print("rna sequence",rna_seq)
+
+protein_seq=rna_seq.translate()
+print("protein sequence",protein_seq)
+
+
+----------------FASTA-----------------------------------
+from Bio import SeqIO
+
+def read_fasta(file_path):
+    for record in SeqIO.parse(file_path, "fasta"):
+        print(f"Description: {record.description}")
+        print(f"Sequence: {record.seq}")
+        print()
+
+fasta_file="example.fasta"
+read_fasta(fasta_file)
+
+
+LAB-3-GEBANKFORMAT
+from Bio.Seq import Seq
+from Bio.SeqRecord import SeqRecord
+from Bio import SeqIO
+
+# Create a sequence record
+record = SeqRecord(
+    Seq("ATGCGTACGTAGCTAGCTAG"),
+    id="seq1",
+    name="Example_Gene",
+    description="Example gene sequence",
+    annotations={
+        "molecule_type": "DNA",
+        "gene": "ExampleGene",
+        "function": "Hypothetical protein"
+    }
+)
+
+# Write to GenBank file
+SeqIO.write(record, "genbank.gb", "genbank")
+
+# Read and print the file content
+with open("genbank.gb", "r") as file:
+    print(file.read())
+
+
+
+-------------------------GENFORMAT----------------------------
+from Bio import SeqIO
+from Bio.SeqRecord import SeqRecord
+
+def convert_fasta_to_genbank(fasta_file, genbank_file):
+    records = []
+
+    for record in SeqIO.parse(fasta_file, "fasta"):
+        genbank_record = SeqRecord(
+            record.seq,
+            id=record.id,
+            name="Example_Gene",
+            description=record.description,
+            annotations={
+                "molecule_type": "DNA",
+                "gene": "ExampleGene",
+                "function": "Hypothetical protein"
+            }
+        )
+
+        records.append(genbank_record)
+
+    # Write to GenBank file
+    SeqIO.write(records, genbank_file, "genbank")
+
+
+# Call the function
+convert_fasta_to_genbank("example.fasta", "example_output.gb")
+
+# Print file content
+with open("example_output.gb", "r") as file:
+    print(file.read())
+
+
+
+
+--------------------------ANNOTATIONS--------------------------
+from Bio.Seq import Seq
+from Bio.SeqRecord import SeqRecord
+from Bio.SeqFeature import SeqFeature, FeatureLocation
+
+# Create SeqRecord
+record = SeqRecord(
+    Seq("ATGCGTACGTAGCTAGCTAG"),
+    id="seq1",
+    name="Example_Gene",
+    description="An example DNA sequence for gene annotation.",
+    annotations={"molecule_type": "DNA"}  # Required
+)
+
+# Add annotations
+record.annotations["gene"] = "ExampleGene"
+record.annotations["function"] = "Hypothetical protein"
+record.annotations["organism"] = "Synthetic organism"
+
+# Add feature (gene location)
+feature = SeqFeature(
+    FeatureLocation(0, 20),  # correct length
+    type="gene",
+    qualifiers={"gene": "ExampleGene"}
+)
+
+record.features.append(feature)
+
+# Print details
+print("ID:", record.id)
+print("Name:", record.name)
+print("Description:", record.description)
+print("Annotations:", record.annotations)
+print("Features:", record.features)
+
+
+
+
+------------------------------ENTREZ------------------
+from Bio import Entrez, SeqIO
+
+# Step 1: Always provide your email (required by NCBI)
+Entrez.email = "your_email@example.com"   # 🔴 replace with your email
+
+# Step 2: Fetch sequence from NCBI database
+handle = Entrez.efetch(
+    db="nucleotide",
+    id="NM_001301717",
+    rettype="gb",
+    retmode="text"
+)
+
+# Step 3: Read GenBank record
+record = SeqIO.read(handle, "genbank")
+handle.close()
+
+# Step 4: Print details
+print("Accession Number:", record.id)
+print("Description:", record.description)
+print("Organism:", record.annotations["organism"])
+print("Sequence:", record.seq)
+print("Length:", len(record.seq))
+print("Features:", record.features)
+
+
+
+-----------------------MATPLOT------------------------------
+from Bio import Phylo, AlignIO
+from Bio.Phylo.TreeConstruction import DistanceTreeConstructor, DistanceCalculator
+import matplotlib.pyplot as plt
+import io
+
+# Step 1: Create alignment data in Clustal format
+clustal_data = """CLUSTAL W multiple sequence alignment
+
+seq1    ATGCGTACGTA
+seq2    ATGCGCTAGCT
+seq3    ATGCGCTAGAC
+"""
+
+# Step 2: Load alignment
+alignment = AlignIO.read(io.StringIO(clustal_data), "clustal")
+
+# Step 3: Calculate distance matrix
+calculator = DistanceCalculator("identity")
+distance_matrix = calculator.get_distance(alignment)
+
+# Step 4: Construct phylogenetic tree using UPGMA
+constructor = DistanceTreeConstructor()
+tree = constructor.upgma(distance_matrix)
+
+# Step 5: Display tree in text format
+print("\nPhylogenetic Tree (ASCII Format):\n")
+Phylo.draw_ascii(tree)
+
+# Step 6: Visualize tree graphically
+fig = plt.figure(figsize=(8, 5))
+ax = fig.add_subplot(1, 1, 1)
+
+# Draw tree with branch labels
+Phylo.draw(
+    tree,
+    axes=ax,
+    do_show=False
+)
+
+# Title
+plt.title("Phylogenetic Tree")
+
+# Display plot
+plt.show()
+
+
+
+-----------------PAIRWISE----------------------
+from Bio.Align import PairwiseAligner
+
+# Define sequences
+seq1 = "AGTACACTGGT"
+seq2 = "AGTAGCTGGT"
+
+# Create aligner
+aligner = PairwiseAligner()
+
+# Perform alignment
+alignments = aligner.align(seq1, seq2)
+
+# Print best alignment
+print(alignments[0])
+
+# Print alignment score
+print("Alignment Score:", alignments[0].score)
+
+
+
+
+-----------3D-----------
+from Bio.PDB import PDBList, PDBParser
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
+import numpy as np
+
+# Step 1: Download a PDB structure (if not already downloaded)
+pdb_id = "1A3N"  # Replace with any valid PDB ID
+pdbl = PDBList()
+
+# Download the PDB file
+pdbl.retrieve_pdb_file(pdb_id, pdir=".", file_format="pdb")
+
+# Step 2: Parse the PDB file
+parser = PDBParser(QUIET=True)
+
+# File downloaded will have the format: pdbXXXX.ent
+structure = parser.get_structure(pdb_id, f"pdb{pdb_id}.ent")
+
+# Step 3: Extract atomic coordinates
+atoms = []
+
+for model in structure:
+    for chain in model:
+        for residue in chain:
+            for atom in residue:
+                atoms.append(atom.coord)
+
+# Convert list to NumPy array
+atoms = np.array(atoms)
+
+# Step 4: Visualize the 3D structure using Matplotlib
+fig = plt.figure(figsize=(8, 6))
+ax = fig.add_subplot(111, projection="3d")
+
+# Plot atoms in 3D space
+ax.scatter(
+    atoms[:, 0],
+    atoms[:, 1],
+    atoms[:, 2],
+    c="blue",
+    marker="o",
+    s=10
+)
+
+# Labels and title
+ax.set_title(f"3D Structure of {pdb_id}")
+ax.set_xlabel("X-axis")
+ax.set_ylabel("Y-axis")
+ax.set_zlabel("Z-axis")
+
+# Display plot
+plt.show()
+
+
+
+
+----------MUSCLE-----
+from Bio import AlignIO
+from Bio.Align.Applications import MuscleCommandline
+
+# Define sequences
+seq1 = """>seq1
+ATGCGTACGTA
+"""
+seq2 = """>seq2
+ATGCGTACGTC
+"""
+seq3 = """>seq3
+ATGCGTACGAG
+"""
+
+# Write sequences to file
+with open("fasta8.fasta", "w") as f:
+    f.write(seq1)
+    f.write(seq2)
+    f.write(seq3)
+
+# MUSCLE executable
+muscle_exe = r"C:\Users\yashr\Downloads\muscle.exe"  # or full path like r"C:\muscle.exe"
+
+# Create command
+import subprocess
+
+
+subprocess.run([
+    muscle_exe,
+    "-align", "fasta8.fasta",
+    "-output", "aligned_sequences.fasta"
+], check=True)
+
+
+
+# Read alignment
+alignment = AlignIO.read("aligned_sequences.fasta", "fasta")
+
+# Print result
+print(alignment)
+
+
+
+
+---------PROTIEN-------
+from Bio import PDB
+
+# Download the PDB file automatically
+pdbl = PDB.PDBList()
+pdbl.retrieve_pdb_file("1TUP", pdir="pdb", obsolete=False)
+
+# Step 1: Create a PDB parser
+parser = PDB.MMCIFParser(QUIET=True)
+
+# Step 2: Fetch a protein structure from the PDB (using a known PDB ID)
+pdb_id = "1TUP"
+structure = parser.get_structure("protein", "pdb/1tup.cif")
+
+# Step 3: Visualize and manipulate the structure
+model = structure[0]  # Get the first model (if there are multiple)
+chain = model['A']    # Select chain 'A'
+
+# Step 4: Print out information about the selected chain
+print(f"Chain {chain.id}:")
+for residue in chain:
+    print(residue)
+
+# Step 5: Save the structure for visualization in an external tool
+io = PDB.PDBIO()
+io.set_structure(structure)
+io.save("output.pdb")
+
